@@ -312,8 +312,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
                           SizedBox(height: 16 * scale),
 
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
+                          Wrap(
+                            alignment: WrapAlignment.center,
+                            crossAxisAlignment: WrapCrossAlignment.center,
                             children: [
                               Text(
                                 '${l10n.alreadyHaveAccount} ',

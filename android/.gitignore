@@ -1,8 +1,7 @@
-gradle-wrapper.jar
+# The Gradle wrapper is intentionally committed so fresh clones can build.
 /.gradle
+/.kotlin
 /captures/
-/gradlew
-/gradlew.bat
 /local.properties
 GeneratedPluginRegistrant.java
 .cxx/

@@ -52,12 +52,21 @@ class AuthButton extends StatelessWidget {
               leading!,
               const SizedBox(width: 10),
             ],
-            Text(
-              text,
-              style: TextStyle(
-                fontFamily: 'Roboto',
-                fontSize: fontSize,
-                fontWeight: FontWeight.w400,
+            // Long labels (for example "Login with Google" on a small
+            // landscape phone) must shrink instead of overflowing the button.
+            Flexible(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  text,
+                  maxLines: 1,
+                  softWrap: false,
+                  style: TextStyle(
+                    fontFamily: 'Roboto',
+                    fontSize: fontSize,
+                    fontWeight: FontWeight.w400,
+                  ),
+                ),
               ),
             ),
           ],

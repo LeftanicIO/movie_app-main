@@ -1,7 +1,125 @@
 # movie_app
-Movie App - Route Graduation Project
 
-## Shared Android development signing
+Movie App - Route Graduation Project.
+
+A Flutter movie discovery app with onboarding, email/Google authentication, a
+YTS-backed home and browse experience, search, movie details, a watch list, and
+editable profiles stored in Cloud Firestore.
+
+The project is public on GitHub:
+<https://github.com/LeftanicIO/movie_app-main>
+
+> The source lives on the `main` branch. If GitHub ever appears to show an empty
+> repository, check that the branch selector says **main** and that you are
+> signed in to the account that can view the link.
+
+## Features
+
+- Onboarding, login, registration, and password reset with English/Arabic
+  localization and RTL support.
+- Home hero carousel and "Popular" row backed by the YTS API.
+- Browse by genre, debounced search, movie details, and recommendations.
+- Firebase Authentication (email/password and Google) plus Cloud Firestore
+  profile and watch-list storage.
+- Responsive layouts for small phones, tablets, and landscape, including
+  bounded system text scaling.
+
+## Requirements
+
+- Flutter 3.47 or newer (Dart 3.12 or newer).
+  Run `flutter --version` to check.
+- Android Studio / Android SDK for Android builds.
+- Xcode and CocoaPods on macOS for iOS builds.
+- An internet connection for the YTS API and Firebase.
+
+The app currently ships Android and iOS platform folders. Web, Windows, macOS,
+and Linux runners are not configured.
+
+## Run on Android (recommended)
+
+1. Clone the repository and enter it:
+
+   ```sh
+   git clone https://github.com/LeftanicIO/movie_app-main.git
+   cd movie_app-main
+   ```
+
+2. Install dependencies:
+
+   ```sh
+   flutter pub get
+   ```
+
+3. Connect an Android phone with USB debugging enabled, or start an emulator,
+   then verify Flutter can see it:
+
+   ```sh
+   flutter devices
+   ```
+
+4. Build and run:
+
+   ```sh
+   flutter run
+   ```
+
+   To produce an installable debug APK instead:
+
+   ```sh
+   flutter build apk --debug
+   ```
+
+   The APK is written to `build/app/outputs/flutter-apk/app-debug.apk`. Copy it
+   to the phone and install it, or use `adb install -r` with the path above.
+
+If the Gradle build complains about a stale Kotlin incremental cache, run
+`flutter clean`, then `flutter pub get`, then build again. The Gradle wrapper is
+committed, so a fresh clone does not need a separate wrapper download step.
+
+Kotlin incremental compilation is disabled in `android/gradle.properties`. This
+avoids a Windows-only Kotlin bug where the project and the Pub cache live on
+different drives and the build fails with
+`this and base files have different roots`. Builds are slightly slower, but
+they work from any drive.
+
+## Run on iOS
+
+iOS builds require macOS with Xcode and CocoaPods installed.
+
+```sh
+flutter pub get
+cd ios
+pod install
+cd ..
+flutter run
+```
+
+The deployment target is iOS 15.0. Open `ios/Runner.xcworkspace` (not the
+`.xcodeproj`) in Xcode when building manually.
+
+## Firebase configuration
+
+The graduation project uses the Firebase project `movie-app-graduation`. The
+client configuration files are committed so the app can start immediately:
+
+- `lib/firebase_options.dart`
+- `android/app/google-services.json`
+- `ios/Runner/GoogleService-Info.plist`
+
+These files contain public client identifiers, not service-account secrets.
+Firestore access is restricted by `firestore.rules`; deploy the rules with:
+
+```sh
+firebase deploy --only firestore:rules
+```
+
+Email/password registration works out of the box. Google Sign-In on Android
+requires the signing certificate's SHA-1/SHA-256 fingerprint to be registered
+for `com.example.movie_app` in the Firebase console. A debug build signed with a
+different machine key will otherwise fail with
+`UNREGISTERED_ON_API_CONSOLE`.
+
+### Shared Android development signing
 
 The Android debug build supports an optional shared **development-only**
 certificate. This lets approved teammates and mentors use one Firebase Android
@@ -13,7 +131,7 @@ standard per-machine debug signing configuration. This makes the shared setup
 optional and preserves the normal fallback for contributors who do not need
 Google Sign-In.
 
-### Create the shared certificate once
+#### Create the shared certificate once
 
 Only the designated project owner should run:
 
@@ -28,18 +146,18 @@ and prints only the certificate fingerprints:
 - `android/development-signing.properties`
 
 Do not run the script independently on every machine. Each run creates a
-different certificate and therefore different Firebase fingerprints. Store
-the two generated files together in the team's password manager or another
+different certificate and therefore different Firebase fingerprints. Store the
+two generated files together in the team's password manager or another
 encrypted file-sharing channel. Never send their contents in chat, email, an
 issue, or a pull request.
 
-### Configure a teammate or mentor machine
+#### Configure a teammate or mentor machine
 
-1. Clone the repository and check out the intended development branch.
+1. Clone the repository and check out `main`.
 2. Obtain the two shared files from the project owner through the approved
    encrypted channel.
-3. Place them at the exact paths listed above. The properties file refers to
-   the keystore using `keystores/movie-app-development.jks`.
+3. Place them at the exact paths listed above. The properties file refers to the
+   keystore using `keystores/movie-app-development.jks`.
 4. Restrict local access where supported:
 
    ```sh
@@ -50,8 +168,8 @@ issue, or a pull request.
 5. Build or run the debug application normally. Gradle detects the local
    properties file and signs debug builds with the shared certificate.
 
-To inspect the certificate without putting a password in shell history, run
-the following command and enter the shared store password when prompted:
+To inspect the certificate without putting a password in shell history, run the
+following command and enter the shared store password when prompted:
 
 ```sh
 keytool -list -v \
@@ -59,14 +177,27 @@ keytool -list -v \
   -keystore android/keystores/movie-app-development.jks
 ```
 
-The shared SHA-1 and SHA-256 fingerprints must be registered on the Android
-app (`com.example.movie_app`) in the Firebase project. After registration,
-download the refreshed `google-services.json` and replace
-`android/app/google-services.json` in a reviewed change. No teammate-specific
-fingerprint is needed while everyone uses this exact shared keystore.
+The shared SHA-1 and SHA-256 fingerprints must be registered on the Android app
+(`com.example.movie_app`) in the Firebase project. After registration, download
+the refreshed `google-services.json` and replace `android/app/google-services.json`
+in a reviewed change. No teammate-specific fingerprint is needed while everyone
+uses this exact shared keystore.
 
 This development certificate must never be reused for Play Store or other
 production signing.
+
+## Verification
+
+Run these before handing the project over:
+
+```sh
+flutter analyze
+flutter test
+flutter build apk --debug
+```
+
+`flutter test` includes responsive widget coverage for compact phones, tablets,
+landscape layouts, and increased text scale.
 
 ## Performance and responsive layout
 
@@ -93,33 +224,45 @@ The Home tab follows Figma `Movies (Copy)`, frame `47:1248`.
 - `HomeHero` is 640 design pixels tall (plus the system top inset). Its
   background (`home_bg.png`) and bottom-black / top-clear gradient are drawn
   full-bleed, behind the status bar.
-- The carousel and `Group 7.png` overlay live inside `HomeHero`'s `SafeArea`,
-  so they clear the notch/camera hole. `Group 7.png` is placed at its native
+- The carousel and `Group 7.png` overlay live inside `HomeHero`'s `SafeArea`, so
+  they clear the notch/camera hole. `Group 7.png` is placed at its native
   `354 x 632` design size and already contains the hero typography and button;
   no duplicate `Text`/`FilledButton` is drawn over it.
 - `HomeCarousel` uses `carousel_slider` with an infinite, auto-playing slider.
   Carousel images use `BoxFit.fill` so they fill their cards without being
-  cropped. Page dots are driven by a `ValueNotifier` so changing the active
-  dot does not rebuild (and reset) `CarouselSlider`.
+  cropped. Page dots are driven by a `ValueNotifier` so changing the active dot
+  does not rebuild (and reset) `CarouselSlider`.
 - Each Home component lives in its own file under
   `lib/features/home/presentation/widgets/`.
 
-## Explore screen placeholders
+## Explore screen notes
 
 The Explore tab follows Figma `Movies (Copy)`, frame `50:462` ("Browse").
 
-- `MainShell` now mounts `ExploreScreen` for the Explore tab; only Search still
-  uses the generic `PlaceholderTab`.
-- The four top genre buttons mirror the Figma groups `Group 9`–`Group 12`
+- The four top genre buttons mirror the Figma groups `Group 9`-`Group 12`
   (`Action`, `Adventure`, `Animation`, `Biography`). They are horizontally
-  scrollable, like the design, and tappable: the selected button moves the
-  accent border. Card filtering by the selected genre is left for the database
-  integration.
-- The 2 × 2 card grid mirrors the six poster groups in the frame. Each card is
-  a visual placeholder with keyed slots: `explore_movie_slot_<index>` for the
-  whole card and `explore_rating_slot_<index>` for the rating badge.
-- The static `7.7` rating, `Poster slot` area, and `Title slot` are the intended
-  database/API hand-off points. Replace the private lists in `ExploreScreen`
-  with queried data and swap the card's poster/rating/title widgets when the
-  database is integrated.
+  scrollable and filter the YTS-backed grid.
+- The 2 x 2 card grid mirrors the six poster groups in the frame. Each card uses
+  keyed slots: `explore_movie_slot_<index>` for the whole card and
+  `explore_rating_slot_<index>` for the rating badge.
+- Loading, empty, and error states are handled inline.
 
+## Project structure
+
+```text
+lib/
+  app/          app shell and go_router routes
+  core/         layout, theme, localization, networking, shared widgets
+  features/     authentication, home, explore, search, movies, profile,
+                watchlist, onboarding
+  l10n/         English/Arabic ARB files and generated localizations
+assets/         images, icons, and Inter font files
+test/           unit, widget, and responsive tests
+tool/           development signing helper
+```
+
+## Demo media
+
+The `Demo/` folder contains the original screen recording and Firebase console
+screenshots used during development. The recording is large; GitHub may take a
+moment to render the folder, but it does not affect the app source or build.

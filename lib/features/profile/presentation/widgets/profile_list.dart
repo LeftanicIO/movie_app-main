@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../../../core/localization/localization_extensions.dart';
@@ -85,8 +87,8 @@ class ProfileList extends StatelessWidget {
                   child: CircularProgressIndicator(color: AppColors.accent),
                 )
               : errorMessage != null
-              ? Center(
-                  child: Column(
+              ? _scrollableCentered(
+                  Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
@@ -108,8 +110,8 @@ class ProfileList extends StatelessWidget {
                   ),
                 )
               : items.isEmpty
-              ? Center(
-                  child: Column(
+              ? _scrollableCentered(
+                  Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       if (emptyAsset != null)
@@ -208,6 +210,25 @@ class ProfileList extends StatelessWidget {
                 ),
         ),
       ],
+    );
+  }
+
+  /// Centers short empty/error states but keeps them scrollable when the
+  /// available height is smaller than the content (for example landscape).
+  Widget _scrollableCentered(Widget child) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final padding = 16 * scale;
+        return SingleChildScrollView(
+          padding: EdgeInsets.all(padding),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight: math.max(0, constraints.maxHeight - padding * 2),
+            ),
+            child: Center(child: child),
+          ),
+        );
+      },
     );
   }
 }

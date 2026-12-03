@@ -29,15 +29,20 @@ class ProfileStat extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Text(
-            number,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: AppColors.white,
-              fontFamily: 'Roboto',
-              fontSize: 36 * scale,
-              fontWeight: FontWeight.w400,
-              height: 1,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              number,
+              maxLines: 1,
+              softWrap: false,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: AppColors.white,
+                fontFamily: 'Roboto',
+                fontSize: 36 * scale,
+                fontWeight: FontWeight.w400,
+                height: 1,
+              ),
             ),
           ),
           SizedBox(height: 20 * scale),

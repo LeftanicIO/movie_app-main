@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -175,7 +176,11 @@ class ProfileScreenState extends State<ProfileScreen> {
         bottom: false,
         child: LayoutBuilder(
           builder: (context, constraints) {
-            final scale = AppLayout.scaleForWidth(constraints.maxWidth);
+            // The profile header is tall, so landscape phones also need to
+            // shrink it based on the available height, not only the width.
+            final widthScale = AppLayout.scaleForWidth(constraints.maxWidth);
+            final heightScale = (constraints.maxHeight / 760).clamp(0.55, 1.25);
+            final scale = math.min(widthScale, heightScale);
             return Column(
               children: [
                 _buildHeader(scale),
@@ -217,8 +222,8 @@ class ProfileScreenState extends State<ProfileScreen> {
           Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              SizedBox(
-                width: 130 * scale,
+              Expanded(
+                flex: 3,
                 child: Column(
                   children: [
                     if (_profileLoading)
@@ -251,25 +256,30 @@ class ProfileScreenState extends State<ProfileScreen> {
                   ],
                 ),
               ),
-              const Spacer(),
-              ProfileStat(
-                scale: scale,
-                top: 0,
-                centerX: 0,
-                number: '${_watchlist.length}',
-                label: context.l10n.profileWishList,
-                positioned: false,
-              ),
-              SizedBox(width: 30 * scale),
-              ProfileStat(
-                scale: scale,
-                top: 0,
-                centerX: 0,
-                number: '0',
-                label: context.l10n.profileHistory,
-                positioned: false,
+              SizedBox(width: 8 * scale),
+              Expanded(
+                flex: 2,
+                child: ProfileStat(
+                  scale: scale,
+                  top: 0,
+                  centerX: 0,
+                  number: '${_watchlist.length}',
+                  label: context.l10n.profileWishList,
+                  positioned: false,
+                ),
               ),
               SizedBox(width: 8 * scale),
+              Expanded(
+                flex: 2,
+                child: ProfileStat(
+                  scale: scale,
+                  top: 0,
+                  centerX: 0,
+                  number: '0',
+                  label: context.l10n.profileHistory,
+                  positioned: false,
+                ),
+              ),
             ],
           ),
           if (_profileError != null) ...[
