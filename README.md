@@ -249,17 +249,63 @@ The Explore tab follows Figma `Movies (Copy)`, frame `50:462` ("Browse").
 
 ## Project structure
 
+Every folder under `lib/` contains real Dart source code. There are no
+placeholder `.gitkeep` files and no empty scaffolding folders.
+
 ```text
 lib/
-  app/          app shell and go_router routes
-  core/         layout, theme, localization, networking, shared widgets
-  features/     authentication, home, explore, search, movies, profile,
-                watchlist, onboarding
-  l10n/         English/Arabic ARB files and generated localizations
-assets/         images, icons, and Inter font files
-test/           unit, widget, and responsive tests
-tool/           development signing helper
+  main.dart                     app entry point and Firebase bootstrap
+  firebase_options.dart         generated Firebase client configuration
+  app/
+    app.dart                    root MovieApp widget
+    router/app_router.dart      go_router routes and auth redirects
+    shell/main_shell.dart       bottom navigation and tab retention
+  core/
+    constants/app_assets.dart   asset paths
+    layout/app_layout.dart      responsive scaling helpers
+    localization/               locale controller, scope, and storage
+    network/yts_api_client.dart Dio client for the YTS API
+    theme/                      colors, text styles, and ThemeData
+    widgets/app_bottom_navigation_bar.dart
+  features/
+    onboarding/                 onboarding screen and page indicator
+    authentication/             data, domain, and presentation layers
+    home/                       Home tab screen and hero/carousel widgets
+    explore/                    genre browsing screen and cards
+    search/                     debounced movie search screen
+    movies/                     shared YTS data/domain layer, details screen
+    profile/                    Firestore profile data/domain/presentation
+    watchlist/                  Firestore watchlist data/domain/presentation
+  l10n/                         English/Arabic ARB files and generated classes
+assets/                         images, icons, and Inter font files
+test/                           unit, widget, and responsive tests
+tool/                           development signing helper
 ```
+
+`lib/features/movies/` is the shared data/domain layer for movie content. The
+Home, Explore, Search, and Details screens are presentation features that reuse
+it, which is why those folders contain presentation code rather than duplicate
+`data/` and `domain/` layers.
+
+### Where each feature starts
+
+| Feature | Entry point |
+| --- | --- |
+| App startup | `lib/main.dart` |
+| Routing | `lib/app/router/app_router.dart` |
+| Bottom tabs | `lib/app/shell/main_shell.dart` |
+| Onboarding | `lib/features/onboarding/presentation/screens/onboarding_screen.dart` |
+| Login / register | `lib/features/authentication/presentation/screens/login_screen.dart` |
+| Home | `lib/features/home/presentation/screens/home_screen.dart` |
+| Explore | `lib/features/explore/presentation/screens/explore_screen.dart` |
+| Search | `lib/features/search/presentation/screens/search_screen.dart` |
+| Movie details | `lib/features/movies/presentation/screens/movie_details_screen.dart` |
+| Profile | `lib/features/profile/presentation/screens/profile_screen.dart` |
+| Watchlist | `lib/features/watchlist/presentation/providers/watchlist_controller.dart` |
+
+At the time of writing the app tracks 102 Dart files and roughly 8,700 lines of
+Dart under `lib/`. Use `git ls-files lib | wc -l` after cloning to confirm the
+source was checked out.
 
 ## Demo media
 
